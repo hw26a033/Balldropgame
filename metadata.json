@@ -1,0 +1,6 @@
+{
+  "name": "芳香剤パズルゲーム仕様書",
+  "description": "芳香剤の粒々ようなミノを落とす2Dパズルゲームの仕様書です。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
