@@ -1,6 +1,6 @@
 {
-  "name": "芳香剤パズルゲーム仕様書",
-  "description": "芳香剤の粒々ようなミノを落とす2Dパズルゲームの仕様書です。",
+  "name": "つぶつぶ香り玉",
+  "description": "芳香剤の粒々のアロマ粒子を落として一列に繋げて消す、リアル物理2Dパズルゲームです。",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

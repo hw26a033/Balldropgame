@@ -300,6 +300,7 @@ class SoundSynth {
 
 export default function App() {
   const [appMode, setAppMode] = useState<'game' | 'spec'>('game');
+  const [isGameStarted, setIsGameStarted] = useState<boolean>(false);
   const [selectedSpecTab, setSelectedSpecTab] = useState<keyof typeof SPEC_FILES>('core');
   
   // Game Themes & Audio States
@@ -461,7 +462,7 @@ export default function App() {
 
   // Start the actual game loop
   useEffect(() => {
-    if (appMode !== 'game') return;
+    if (appMode !== 'game' || !isGameStarted) return;
 
     // Set up initial background float particles
     const localBgParticles = [];
@@ -1051,7 +1052,7 @@ export default function App() {
     return () => {
       cancelAnimationFrame(animationId);
     };
-  }, [appMode, selectedTheme, BEAD_COLOR_DEFINITIONS, STAGE_HEIGHT, STAGE_WIDTH, chainCount, highScore]);
+  }, [appMode, isGameStarted, selectedTheme, BEAD_COLOR_DEFINITIONS, STAGE_HEIGHT, STAGE_WIDTH, chainCount, highScore]);
 
   // Handle Touch/Mouse input coordinates
   const getStageCoordinates = (e: any) => {
@@ -1184,8 +1185,8 @@ export default function App() {
             <BookOpen size={18} />
           </div>
           <div>
-            <span className="text-3xs text-indigo-500 font-bold font-mono tracking-widest block leading-none">DEVELOPMENT STAGE</span>
-            <span className="text-xs font-bold tracking-wider block mt-0.5">芳香剤リアル物理パズル</span>
+            <span className="text-3xs text-indigo-500 font-bold font-mono tracking-widest block leading-none">REAL PHYSICS PUZZLE</span>
+            <span className="text-xs font-bold tracking-wider block mt-0.5">つぶつぶ香り玉</span>
           </div>
         </div>
 
@@ -1193,6 +1194,7 @@ export default function App() {
           <button
             onClick={() => {
               setAppMode('game');
+              setIsGameStarted(false);
               soundRef.current?.playTick();
             }}
             className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center space-x-1.5 border ${
@@ -1369,7 +1371,151 @@ export default function App() {
       {/* RENDER ACTIVE MODE WRAPPERS */}
 
       {/* 2. MAIN ACTIVE GAMEPLAY MODE DISPLAY */}
-      {appMode === 'game' && (
+      {appMode === 'game' && !isGameStarted && (
+        <div className="flex-1 w-full max-w-4xl mx-auto px-4 mt-4 md:mt-8 pb-12 flex flex-col justify-center items-center relative overflow-visible">
+          {/* BACKGROUND BUBBLES */}
+          <div className="absolute top-1/4 left-1/12 w-16 h-16 rounded-full bg-sky-400/20 blur-md animate-pulse pointer-events-none" />
+          <div className="absolute top-1/3 right-1/10 w-24 h-24 rounded-full bg-amber-400/15 blur-lg animate-pulse pointer-events-none" />
+          <div className="absolute bottom-1/4 left-1/4 w-32 h-32 rounded-full bg-indigo-400/10 blur-xl animate-pulse pointer-events-none" />
+          <div className="absolute bottom-1/5 right-1/4 w-20 h-20 rounded-full bg-emerald-400/20 blur-md animate-pulse pointer-events-none" />
+
+          {/* MAIN START CARD */}
+          <div className={`p-5 md:p-7 rounded-3xl border backdrop-blur-md shadow-2xl max-w-lg w-full mx-auto text-center relative z-10 overflow-hidden transition-all duration-300 ${panelBgClass}`}>
+            
+            {/* GENERATED VISUAL ASSET AS TITLE LOGO */}
+            <div className="flex justify-center mb-2.5 animate-fade-in">
+              <img 
+                src="/Gemini_Generated_Image_ivdgd4ivdgd4ivdg.png" 
+                alt="つぶつぶ香り玉 メインビジュアル" 
+                className="w-48 h-48 md:w-56 md:h-56 max-h-[22vh] object-contain"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+
+            {/* AESTHETIC DECORATIVE SPARKLING BEADS */}
+            <div className="flex justify-center space-x-1.5 mb-3">
+              {[0, 1, 2, 3].map((id) => {
+                const colors = [
+                  { mid: 'from-sky-400 to-sky-600', active: selectedTheme.id === 'savon' },
+                  { mid: 'from-amber-400 to-amber-600', active: selectedTheme.id === 'citrus' },
+                  { mid: 'from-purple-400 to-purple-600', active: selectedTheme.id === 'lavender' },
+                  { mid: 'from-emerald-400 to-emerald-600', active: selectedTheme.id === 'forest' }
+                ];
+                return (
+                  <div
+                    key={id}
+                    className={`w-3.5 h-3.5 rounded-full bg-gradient-to-br ${colors[id].mid} border border-white/60 shadow-lg animate-bounce`}
+                    style={{ animationDelay: `${id * 0.15}s`, animationDuration: '1.5s' }}
+                  />
+                );
+              })}
+            </div>
+
+            {/* APP TITLE (Sub-label only) */}
+            <span className="text-[10px] font-bold text-indigo-500 font-mono tracking-widest block leading-none mt-1 uppercase">
+              TSUBUTSUBU AROMA BEADS PUZZLE
+            </span>
+
+            <p className="text-xs text-slate-500 dark:text-slate-350 mt-2.5 max-w-sm mx-auto leading-relaxed">
+              芳香剤のアロマ粒子を落として転がし、左右の壁を繋げて消去する、新感覚のリアル物理パズルゲーム。
+            </p>
+
+            {/* RULE INTRODUCTION */}
+            <div className="mt-4 mb-4 text-left space-y-2.5 max-w-sm mx-auto">
+              <div className="flex items-start space-x-3 bg-slate-50/50 dark:bg-slate-900/40 p-2.5 rounded-xl border border-slate-200/50 dark:border-slate-800/50">
+                <div className="bg-indigo-500/10 text-indigo-500 p-1.5 rounded-lg border border-indigo-500/10 shrink-0">
+                  <Smartphone size={14} />
+                </div>
+                <div>
+                  <h4 className="text-[11px] font-bold text-slate-700 dark:text-slate-200">1. 指でねらって落とす</h4>
+                  <p className="text-[10px] text-slate-400 dark:text-slate-450 mt-0.5 leading-relaxed">タップしたまま左右にドラッグして狙いを定め、指を離してアロマ粒子（ミノ）を落とします。</p>
+                </div>
+              </div>
+
+              <div className="flex items-start space-x-3 bg-slate-50/50 dark:bg-slate-900/40 p-2.5 rounded-xl border border-slate-200/50 dark:border-slate-800/50">
+                <div className="bg-indigo-500/10 text-indigo-500 p-1.5 rounded-lg border border-indigo-500/10 shrink-0">
+                  <CheckCircle2 size={14} />
+                </div>
+                <div>
+                  <h4 className="text-[11px] font-bold text-slate-700 dark:text-slate-200">2. コロコロと完全に静止したら</h4>
+                  <p className="text-[10px] text-slate-400 dark:text-slate-450 mt-0.5 leading-relaxed">アロマ粒子が積まれたり、隙間に転がり込んだりして「完全に静止」した瞬間に、繋がりチェックが始まります。</p>
+                </div>
+              </div>
+
+              <div className="flex items-start space-x-3 bg-slate-50/50 dark:bg-slate-900/40 p-2.5 rounded-xl border border-slate-200/50 dark:border-slate-800/50">
+                <div className="bg-indigo-500/10 text-indigo-500 p-1.5 rounded-lg border border-indigo-500/10 shrink-0">
+                  <Layers size={14} />
+                </div>
+                <div>
+                  <h4 className="text-[11px] font-bold text-slate-700 dark:text-slate-200">3. 壁から壁へ繋がると消去！</h4>
+                  <p className="text-[10px] text-slate-400 dark:text-slate-450 mt-0.5 leading-relaxed">同じ色のアロマ粒子が「左の壁」から「右の壁」まで途切れずに一本道で繋がると、一気に消滅してスコア獲得！</p>
+                </div>
+              </div>
+            </div>
+
+            {/* DYNAMIC SCENT CHOICE IN MAIN SCREEN */}
+            <div className="mb-4 max-w-sm mx-auto">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2 text-center">
+                お好みの香りで始める
+              </span>
+              <div className="grid grid-cols-4 gap-2">
+                {SHIFT_THEMES.map((theme) => {
+                  const isActive = selectedTheme.id === theme.id;
+                  return (
+                    <button
+                      key={theme.id}
+                      onClick={() => {
+                        setSelectedTheme(theme);
+                        soundRef.current?.playTick();
+                      }}
+                      className={`flex flex-col items-center justify-center p-2 rounded-xl transition-all border outline-none ${
+                        isActive
+                          ? 'border-indigo-500 bg-indigo-500/10 scale-105 shadow-md shadow-indigo-500/10'
+                          : 'border-slate-200/60 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 bg-transparent'
+                      }`}
+                      title={theme.desc}
+                    >
+                      <div
+                        className="w-7 h-7 rounded-full flex items-center justify-center shadow-inner relative"
+                        style={{ background: `linear-gradient(135deg, ${theme.gradientFrom}, ${theme.gradientTo})` }}
+                      >
+                        <div
+                          className="w-3.5 h-3.5 rounded-full shadow opacity-90"
+                          style={{ backgroundColor: theme.beadColors[0] }}
+                        />
+                      </div>
+                      <span className="text-[9px] font-sans font-bold text-slate-600 dark:text-slate-350 mt-1.5 tracking-tighter truncate w-full text-center">
+                        {theme.labelJp.replace('フィールド', '').replace('オーチャード', '')}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* START BUTTON */}
+            <button
+              onClick={() => {
+                soundRef.current?.initCtx();
+                soundRef.current?.playDrop();
+                initGame();
+                setIsGameStarted(true);
+              }}
+              className="py-3.5 px-10 bg-gradient-to-r from-emerald-500 via-indigo-600 to-purple-600 hover:from-emerald-500 hover:to-indigo-500 text-white font-bold text-base tracking-widest uppercase rounded-full transition-all duration-305 transform hover:scale-105 active:scale-95 shadow-lg shadow-indigo-600/30 shrink-0 flex items-center justify-center space-x-2 w-full max-w-xs mx-auto animate-pulse cursor-pointer relative z-20"
+              id="game-start-button"
+            >
+              <div className="flex flex-col items-center justify-center">
+                <span className="text-sm tracking-wider">ゲームスタート</span>
+                <span className="text-[10px] opacity-80 font-mono tracking-widest">GAME START</span>
+              </div>
+            </button>
+
+          </div>
+        </div>
+      )}
+
+      {/* 2. MAIN ACTIVE GAMEPLAY MODE DISPLAY */}
+      {appMode === 'game' && isGameStarted && (
         <div className={`flex-1 w-full mx-auto px-4 mt-2 md:mt-3 mb-2 transition-all duration-500 max-h-[calc(100vh-100px)] overflow-hidden ${
           deviceMode === 'pc' 
             ? 'max-w-5xl grid grid-cols-1 md:grid-cols-12 gap-5 items-center justify-center' 
@@ -1516,16 +1662,28 @@ export default function App() {
                     <span className="text-base font-black text-amber-400 block font-mono">{score}</span>
                   </div>
 
-                  <button
-                    onClick={() => {
-                      initGame();
-                      soundRef.current?.playTick();
-                    }}
-                    className="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs px-4 py-2 rounded-lg transition-all flex items-center justify-center space-x-1.5 shadow-lg shadow-indigo-600/30"
-                  >
-                    <RotateCcw size={14} />
-                    <span>もう一度プレイ</span>
-                  </button>
+                  <div className="flex flex-col space-y-2.5 w-full max-w-[150px]">
+                    <button
+                      onClick={() => {
+                        initGame();
+                        soundRef.current?.playTick();
+                      }}
+                      className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs py-2 rounded-lg transition-all flex items-center justify-center space-x-1.5 shadow-lg shadow-indigo-600/30"
+                    >
+                      <RotateCcw size={13} />
+                      <span>もう一度プレイ</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        initGame();
+                        setIsGameStarted(false);
+                        soundRef.current?.playTick();
+                      }}
+                      className="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-[11px] py-2 rounded-lg transition-all flex items-center justify-center space-x-1"
+                    >
+                      <span>タイトルへ戻る</span>
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
